@@ -46,6 +46,7 @@ type Middleware struct {
 	DigestAuth        *DigestAuth        `json:"digestAuth,omitempty" toml:"digestAuth,omitempty" yaml:"digestAuth,omitempty" export:"true"`
 	ForwardAuth       *ForwardAuth       `json:"forwardAuth,omitempty" toml:"forwardAuth,omitempty" yaml:"forwardAuth,omitempty" export:"true"`
 	InFlightReq       *InFlightReq       `json:"inFlightReq,omitempty" toml:"inFlightReq,omitempty" yaml:"inFlightReq,omitempty" export:"true"`
+	WebSocketAuth     *WebSocketAuth     `json:"webSocketAuth,omitempty" toml:"webSocketAuth,omitempty" yaml:"webSocketAuth,omitempty" export:"true"`
 	Buffering         *Buffering         `json:"buffering,omitempty" toml:"buffering,omitempty" yaml:"buffering,omitempty" export:"true"`
 	CircuitBreaker    *CircuitBreaker    `json:"circuitBreaker,omitempty" toml:"circuitBreaker,omitempty" yaml:"circuitBreaker,omitempty" export:"true"`
 	Compress          *Compress          `json:"compress,omitempty" toml:"compress,omitempty" yaml:"compress,omitempty" label:"allowEmpty" file:"allowEmpty" kv:"allowEmpty" export:"true"`
@@ -591,6 +592,33 @@ type InFlightReq struct {
 	// If none are set, the default is to use the requestHost.
 	// More info: https://doc.traefik.io/traefik/v3.8/middlewares/http/inflightreq/#sourcecriterion
 	SourceCriterion *SourceCriterion `json:"sourceCriterion,omitempty" toml:"sourceCriterion,omitempty" yaml:"sourceCriterion,omitempty" export:"true"`
+}
+
+// +k8s:deepcopy-gen=true
+
+// WebSocketAuth holds the WebSocket authentication middleware configuration.
+// It keeps checking the session of an established WebSocket connection and closes the connection
+// when the session expires or is revoked, so that authentication stays consistent between the
+// handshake and the message phase.
+type WebSocketAuth struct {
+	// SessionHeader is the request header carrying the session identifier, for example "Authorization".
+	// A handshake without the header is rejected with HTTP 401.
+	SessionHeader string `json:"sessionHeader,omitempty" toml:"sessionHeader,omitempty" yaml:"sessionHeader,omitempty" export:"true"`
+	// SessionTTL is the validity duration of a session after its last successful validation.
+	// It defaults to one minute.
+	SessionTTL ptypes.Duration `json:"sessionTTL,omitempty" toml:"sessionTTL,omitempty" yaml:"sessionTTL,omitempty" export:"true"`
+	// RevalidationInterval bounds how often the session validator is queried again on inbound messages.
+	// It defaults to 10 seconds.
+	RevalidationInterval ptypes.Duration `json:"revalidationInterval,omitempty" toml:"revalidationInterval,omitempty" yaml:"revalidationInterval,omitempty" export:"true"`
+	// IdleTimeout closes a connection that receives no frame for that duration.
+	// A zero value disables the idle timeout. It defaults to zero.
+	IdleTimeout *ptypes.Duration `json:"idleTimeout,omitempty" toml:"idleTimeout,omitempty" yaml:"idleTimeout,omitempty" export:"true"`
+}
+
+// SetDefaults sets the default values on a WebSocketAuth.
+func (w *WebSocketAuth) SetDefaults() {
+	w.SessionTTL = ptypes.Duration(time.Minute)
+	w.RevalidationInterval = ptypes.Duration(10 * time.Second)
 }
 
 // +k8s:deepcopy-gen=true

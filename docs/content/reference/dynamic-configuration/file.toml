@@ -296,14 +296,20 @@
             excludedIPs = ["foobar", "foobar"]
             ipv6Subnet = 42
     [http.middlewares.Middleware16]
-      [http.middlewares.Middleware16.passTLSClientCert]
+      [http.middlewares.Middleware16.webSocketAuth]
+        sessionHeader = "foobar"
+        sessionTTL = "42s"
+        revalidationInterval = "42s"
+        idleTimeout = "42s"
+    [http.middlewares.Middleware17]
+      [http.middlewares.Middleware17.passTLSClientCert]
         pem = true
-        [http.middlewares.Middleware16.passTLSClientCert.info]
+        [http.middlewares.Middleware17.passTLSClientCert.info]
           notAfter = true
           notBefore = true
           sans = true
           serialNumber = true
-          [http.middlewares.Middleware16.passTLSClientCert.info.subject]
+          [http.middlewares.Middleware17.passTLSClientCert.info.subject]
             country = true
             province = true
             locality = true
@@ -312,7 +318,7 @@
             commonName = true
             serialNumber = true
             domainComponent = true
-          [http.middlewares.Middleware16.passTLSClientCert.info.issuer]
+          [http.middlewares.Middleware17.passTLSClientCert.info.issuer]
             country = true
             province = true
             locality = true
@@ -320,7 +326,7 @@
             commonName = true
             serialNumber = true
             domainComponent = true
-    [http.middlewares.Middleware17]
+    [http.middlewares.Middleware18]
       [http.middlewares.Middleware17.plugin]
         [http.middlewares.Middleware17.plugin.PluginConf0]
           name0 = "foobar"
@@ -328,7 +334,7 @@
         [http.middlewares.Middleware17.plugin.PluginConf1]
           name0 = "foobar"
           name1 = "foobar"
-    [http.middlewares.Middleware18]
+    [http.middlewares.Middleware19]
       [http.middlewares.Middleware18.rateLimit]
         average = 42
         period = "42s"
@@ -356,32 +362,32 @@
             cert = "foobar"
             key = "foobar"
             insecureSkipVerify = true
-    [http.middlewares.Middleware19]
+    [http.middlewares.Middleware20]
       [http.middlewares.Middleware19.redirectRegex]
         regex = "foobar"
         replacement = "foobar"
         permanent = true
-    [http.middlewares.Middleware20]
+    [http.middlewares.Middleware21]
       [http.middlewares.Middleware20.redirectScheme]
         scheme = "foobar"
         port = "foobar"
         permanent = true
-    [http.middlewares.Middleware21]
+    [http.middlewares.Middleware22]
       [http.middlewares.Middleware21.replacePath]
         path = "foobar"
-    [http.middlewares.Middleware22]
+    [http.middlewares.Middleware23]
       [http.middlewares.Middleware22.replacePathRegex]
         regex = "foobar"
         replacement = "foobar"
-    [http.middlewares.Middleware23]
+    [http.middlewares.Middleware24]
       [http.middlewares.Middleware23.retry]
         attempts = 42
         initialInterval = "42s"
-    [http.middlewares.Middleware24]
+    [http.middlewares.Middleware25]
       [http.middlewares.Middleware24.stripPrefix]
         prefixes = ["foobar", "foobar"]
         forceSlash = true
-    [http.middlewares.Middleware25]
+    [http.middlewares.Middleware26]
       [http.middlewares.Middleware25.stripPrefixRegex]
         regex = ["foobar", "foobar"]
   [http.serversTransports]
