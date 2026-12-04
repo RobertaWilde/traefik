@@ -27,6 +27,9 @@ const (
 
 // Middleware holds the Middleware configuration.
 type Middleware struct {
+	// Order defines the execution order of this middleware within a router, service, or chain.
+	// When set, every middleware in the same router, service, or chain must declare a unique positive order.
+	Order            int               `json:"order,omitempty" toml:"order,omitempty" yaml:"order,omitempty" export:"true"`
 	AddPrefix        *AddPrefix        `json:"addPrefix,omitempty" toml:"addPrefix,omitempty" yaml:"addPrefix,omitempty" export:"true"`
 	StripPrefix      *StripPrefix      `json:"stripPrefix,omitempty" toml:"stripPrefix,omitempty" yaml:"stripPrefix,omitempty" export:"true"`
 	StripPrefixRegex *StripPrefixRegex `json:"stripPrefixRegex,omitempty" toml:"stripPrefixRegex,omitempty" yaml:"stripPrefixRegex,omitempty" export:"true"`

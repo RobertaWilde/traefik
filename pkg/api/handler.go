@@ -112,6 +112,7 @@ func (h *Handler) createRouter() *mux.Router {
 
 	apiRouter.Methods(http.MethodGet).Path("/api/http/routers").HandlerFunc(h.getRouters)
 	apiRouter.Methods(http.MethodGet).Path("/api/http/routers/{routerID}").HandlerFunc(h.getRouter)
+	apiRouter.Methods(http.MethodGet).Path("/api/http/routers/{routerID}/middleware-order").HandlerFunc(h.getRouterMiddlewareOrder)
 	apiRouter.Methods(http.MethodGet).Path("/api/http/services").HandlerFunc(h.getServices)
 	apiRouter.Methods(http.MethodGet).Path("/api/http/services/{serviceID}").HandlerFunc(h.getService)
 	apiRouter.Methods(http.MethodGet).Path("/api/http/middlewares").HandlerFunc(h.getMiddlewares)

@@ -11,6 +11,7 @@ import (
 	"github.com/traefik/traefik/v3/pkg/middlewares/tcp/inflightconn"
 	"github.com/traefik/traefik/v3/pkg/middlewares/tcp/ipallowlist"
 	"github.com/traefik/traefik/v3/pkg/middlewares/tcp/ipwhitelist"
+	"github.com/traefik/traefik/v3/pkg/server/middleware"
 	"github.com/traefik/traefik/v3/pkg/server/provider"
 	"github.com/traefik/traefik/v3/pkg/tcp"
 )
@@ -33,9 +34,14 @@ func NewBuilder(configs map[string]*runtime.TCPMiddlewareInfo) *Builder {
 
 // BuildChain creates a middleware chain.
 func (b *Builder) BuildChain(ctx context.Context, middlewares []string) *tcp.Chain {
+	orderedNames, err := b.resolveMiddlewareOrder(ctx, middlewares)
+	if err != nil {
+		return errorChain(err)
+	}
+
 	chain := tcp.NewChain()
 
-	for _, name := range middlewares {
+	for _, name := range orderedNames {
 		middlewareName := provider.GetQualifiedName(ctx, name)
 
 		chain = chain.Append(func(next tcp.Handler) (tcp.Handler, error) {
@@ -66,6 +72,32 @@ func (b *Builder) BuildChain(ctx context.Context, middlewares []string) *tcp.Cha
 		})
 	}
 
+	return &chain
+}
+
+func (b *Builder) resolveMiddlewareOrder(ctx context.Context, middlewares []string) ([]string, error) {
+	orders := make(map[string]int, len(middlewares))
+	qualifiedNames := make([]string, 0, len(middlewares))
+
+	for _, name := range middlewares {
+		middlewareName := provider.GetQualifiedName(ctx, name)
+
+		info, ok := b.configs[middlewareName]
+		if !ok || info.TCPMiddleware == nil {
+			return nil, fmt.Errorf("middleware %q does not exist", middlewareName)
+		}
+
+		qualifiedNames = append(qualifiedNames, middlewareName)
+		orders[middlewareName] = info.TCPMiddleware.Order
+	}
+
+	return middleware.ResolveMiddlewareOrder(qualifiedNames, orders)
+}
+
+func errorChain(err error) *tcp.Chain {
+	chain := tcp.NewChain(func(tcp.Handler) (tcp.Handler, error) {
+		return nil, err
+	})
 	return &chain
 }
 

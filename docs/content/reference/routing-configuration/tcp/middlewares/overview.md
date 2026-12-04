@@ -10,6 +10,11 @@ There are several available middlewares in Traefik, some can modify the request,
 
 Middlewares that use the same protocol can be combined into chains to fit every scenario.
 
+By default, TCP middlewares run in the order in which they are listed on the router.
+For an explicit order that is independent from the list position, set a unique positive
+`order` on every middleware used by the same router. Mixing ordered and unordered
+middlewares, or using the same order twice, is rejected.
+
 ## Configuration Example
 
 ```yaml tab="Structured (YAML)"

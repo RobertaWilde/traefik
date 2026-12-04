@@ -67,8 +67,13 @@ func NewBuilder(configs map[string]*runtime.MiddlewareInfo, serviceBuilder servi
 
 // BuildMiddlewareChain creates a middleware chain.
 func (b *Builder) BuildMiddlewareChain(ctx context.Context, middlewares []string) *alice.Chain {
+	orderedNames, err := b.resolveMiddlewareOrder(ctx, middlewares)
+	if err != nil {
+		return errorChain(err)
+	}
+
 	chain := alice.New()
-	for _, name := range middlewares {
+	for _, name := range orderedNames {
 		middlewareName := provider.GetQualifiedName(ctx, name)
 
 		chain = chain.Append(func(next http.Handler) (http.Handler, error) {
@@ -98,6 +103,33 @@ func (b *Builder) BuildMiddlewareChain(ctx context.Context, middlewares []string
 			return handler, nil
 		})
 	}
+	return &chain
+}
+
+func (b *Builder) resolveMiddlewareOrder(ctx context.Context, middlewares []string) ([]string, error) {
+	orders := make(map[string]int, len(middlewares))
+	qualifiedNames := make([]string, 0, len(middlewares))
+
+	for _, name := range middlewares {
+		middlewareName := provider.GetQualifiedName(ctx, name)
+
+		info, ok := b.configs[middlewareName]
+		if !ok || info.Middleware == nil {
+			return nil, fmt.Errorf("middleware %q does not exist", middlewareName)
+		}
+
+		qualifiedNames = append(qualifiedNames, middlewareName)
+		orders[middlewareName] = info.Middleware.Order
+	}
+
+	return ResolveMiddlewareOrder(qualifiedNames, orders)
+}
+
+func errorChain(err error) *alice.Chain {
+	chain := alice.New()
+	chain = chain.Append(func(http.Handler) (http.Handler, error) {
+		return nil, err
+	})
 	return &chain
 }
 

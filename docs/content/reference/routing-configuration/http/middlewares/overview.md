@@ -18,6 +18,67 @@ There are several available middlewares in Traefik, some can modify the request,
 
 Middlewares that use the same protocol can be combined into chains to fit every scenario.
 
+## Execution Order
+
+By default, middlewares are applied in the order in which they are listed on the router, service, or chain.
+For configurations where the order must be explicit and independent from list positions, set a unique positive
+`order` on every middleware used by the same router, service, or chain:
+
+```yaml tab="File (YAML)"
+http:
+  routers:
+    my-router:
+      middlewares:
+        - rate-limit
+        - auth
+  middlewares:
+    auth:
+      order: 10
+      basicAuth:
+        users:
+          - "user:hash"
+    rate-limit:
+      order: 20
+      rateLimit:
+        average: 100
+        burst: 50
+```
+
+```toml tab="File (TOML)"
+[http.routers.my-router]
+  middlewares = ["rate-limit", "auth"]
+
+[http.middlewares.auth]
+  order = 10
+  [http.middlewares.auth.basicAuth]
+    users = ["user:hash"]
+
+[http.middlewares.rate-limit]
+  order = 20
+  [http.middlewares.rate-limit.rateLimit]
+    average = 100
+    burst = 50
+```
+
+The `auth` middleware executes before `rate-limit`, regardless of the order of the
+`middlewares` list. This makes security-sensitive ordering explicit.
+
+The `order` field is optional for backward compatibility. When it is used, it must
+be set on every middleware in the same router, service, or chain, and no two
+middlewares may declare the same order. Traefik rejects incomplete declarations
+and duplicate orders instead of silently using another order.
+
+Changing the order of security middlewares changes the request path. Before applying
+an order change, preview it with the API:
+
+```bash
+curl "http://traefik.example.com/api/http/routers/my-router@file/middleware-order?middleware=auth:10&middleware=rate-limit:20"
+```
+
+The response contains the declared list, the effective execution order, and the added,
+removed, and moved middlewares. HTTP `400` is returned when the proposed declaration
+is invalid.
+
 !!! warning "Provider Namespace"
 
     Be aware of the concept of Providers Namespace described in the [Configuration Discovery](../../../install-configuration/providers/overview.md#provider-namespace) section.

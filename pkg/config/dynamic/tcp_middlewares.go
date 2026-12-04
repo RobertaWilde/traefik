@@ -4,6 +4,9 @@ package dynamic
 
 // TCPMiddleware holds the TCPMiddleware configuration.
 type TCPMiddleware struct {
+	// Order defines the execution order of this middleware within a router or chain.
+	// When set, every middleware in the same router or chain must declare a unique positive order.
+	Order        int              `json:"order,omitempty" toml:"order,omitempty" yaml:"order,omitempty" export:"true"`
 	InFlightConn *TCPInFlightConn `json:"inFlightConn,omitempty" toml:"inFlightConn,omitempty" yaml:"inFlightConn,omitempty" export:"true"`
 	// Deprecated: please use IPAllowList instead.
 	IPWhiteList *TCPIPWhiteList `json:"ipWhiteList,omitempty" toml:"ipWhiteList,omitempty" yaml:"ipWhiteList,omitempty" export:"true"`

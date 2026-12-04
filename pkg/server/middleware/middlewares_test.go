@@ -37,6 +37,85 @@ func TestBuilder_BuildChainNonExistentChain(t *testing.T) {
 	require.Error(t, err)
 }
 
+func TestBuilder_BuildMiddlewareChain_Order(t *testing.T) {
+	testCases := []struct {
+		desc          string
+		middlewares   []string
+		orders        map[string]int
+		expectedPath  string
+		expectedError string
+	}{
+		{
+			desc:         "legacy declaration order is preserved",
+			middlewares:  []string{"add-b", "add-a"},
+			expectedPath: "/a/b",
+		},
+		{
+			desc:         "explicit order overrides declaration order",
+			middlewares:  []string{"add-b", "add-a"},
+			orders:       map[string]int{"add-b": 20, "add-a": 10},
+			expectedPath: "/b/a",
+		},
+		{
+			desc:          "same order is a conflict",
+			middlewares:   []string{"add-b", "add-a"},
+			orders:        map[string]int{"add-b": 10, "add-a": 10},
+			expectedError: `middleware execution order conflict: "add-b" and "add-a" both declare order 10`,
+		},
+		{
+			desc:          "partially declared order is an error",
+			middlewares:   []string{"add-b", "add-a"},
+			orders:        map[string]int{"add-a": 10},
+			expectedError: `middleware execution order must be declared for every middleware in the same chain, missing for "add-b"`,
+		},
+	}
+
+	for _, test := range testCases {
+		t.Run(test.desc, func(t *testing.T) {
+			configs := map[string]*runtime.MiddlewareInfo{
+				"add-a": {
+					Middleware: &dynamic.Middleware{
+						Order:     test.orders["add-a"],
+						AddPrefix: &dynamic.AddPrefix{Prefix: "/a"},
+					},
+				},
+				"add-b": {
+					Middleware: &dynamic.Middleware{
+						Order:     test.orders["add-b"],
+						AddPrefix: &dynamic.AddPrefix{Prefix: "/b"},
+					},
+				},
+			}
+
+			builder := NewBuilder(configs, nil, nil)
+			handler, err := builder.BuildMiddlewareChain(t.Context(), test.middlewares).Then(http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
+				_, _ = rw.Write([]byte(req.URL.Path))
+			}))
+			if test.expectedError != "" {
+				require.ErrorContains(t, err, test.expectedError)
+				return
+			}
+			require.NoError(t, err)
+
+			recorder := httptest.NewRecorder()
+			handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/", nil))
+
+			assert.Equal(t, test.expectedPath, recorder.Body.String())
+		})
+	}
+}
+
+func TestPreviewMiddlewareOrder(t *testing.T) {
+	preview := PreviewMiddlewareOrder(
+		[]string{"rate-limit", "auth", "headers"},
+		[]string{"auth", "headers", "rate-limit"},
+	)
+
+	assert.Equal(t, []string{"auth", "headers", "rate-limit"}, preview.Moved)
+	assert.Empty(t, preview.Added)
+	assert.Empty(t, preview.Removed)
+}
+
 func TestBuilder_BuildChainWithContext(t *testing.T) {
 	testCases := []struct {
 		desc            string
