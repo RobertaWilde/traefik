@@ -323,6 +323,9 @@ func TestBuilder_buildConstructor(t *testing.T) {
 				MemResponseBodyBytes: 5,
 			},
 		},
+		"wsmask": {
+			WebSocketMask: &dynamic.WebSocketMask{},
+		},
 	}
 
 	rtConf := runtime.NewConfig(dynamic.Configuration{
@@ -360,6 +363,11 @@ func TestBuilder_buildConstructor(t *testing.T) {
 		{
 			desc:          "Should create an AddPrefix middleware when given a valid configuration",
 			middlewareID:  "ap-foo",
+			expectedError: false,
+		},
+		{
+			desc:          "Should create a WebSocketMask middleware",
+			middlewareID:  "wsmask",
 			expectedError: false,
 		},
 	}

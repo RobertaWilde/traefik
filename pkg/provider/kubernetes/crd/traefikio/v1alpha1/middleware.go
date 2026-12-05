@@ -45,6 +45,7 @@ type MiddlewareSpec struct {
 	DigestAuth        *DigestAuth                `json:"digestAuth,omitempty"`
 	ForwardAuth       *ForwardAuth               `json:"forwardAuth,omitempty"`
 	InFlightReq       *dynamic.InFlightReq       `json:"inFlightReq,omitempty"`
+	WebSocketMask     *dynamic.WebSocketMask     `json:"webSocketMask,omitempty"`
 	Buffering         *Buffering                 `json:"buffering,omitempty"`
 	CircuitBreaker    *CircuitBreaker            `json:"circuitBreaker,omitempty"`
 	Compress          *Compress                  `json:"compress,omitempty"`

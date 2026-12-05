@@ -994,6 +994,11 @@ func (in *MiddlewareSpec) DeepCopyInto(out *MiddlewareSpec) {
 		*out = new(dynamic.InFlightReq)
 		(*in).DeepCopyInto(*out)
 	}
+	if in.WebSocketMask != nil {
+		in, out := &in.WebSocketMask, &out.WebSocketMask
+		*out = new(dynamic.WebSocketMask)
+		**out = **in
+	}
 	if in.Buffering != nil {
 		in, out := &in.Buffering, &out.Buffering
 		*out = new(Buffering)

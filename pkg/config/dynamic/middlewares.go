@@ -46,6 +46,7 @@ type Middleware struct {
 	DigestAuth        *DigestAuth        `json:"digestAuth,omitempty" toml:"digestAuth,omitempty" yaml:"digestAuth,omitempty" export:"true"`
 	ForwardAuth       *ForwardAuth       `json:"forwardAuth,omitempty" toml:"forwardAuth,omitempty" yaml:"forwardAuth,omitempty" export:"true"`
 	InFlightReq       *InFlightReq       `json:"inFlightReq,omitempty" toml:"inFlightReq,omitempty" yaml:"inFlightReq,omitempty" export:"true"`
+	WebSocketMask     *WebSocketMask     `json:"webSocketMask,omitempty" toml:"webSocketMask,omitempty" yaml:"webSocketMask,omitempty" label:"allowEmpty" file:"allowEmpty" kv:"allowEmpty" export:"true"`
 	Buffering         *Buffering         `json:"buffering,omitempty" toml:"buffering,omitempty" yaml:"buffering,omitempty" export:"true"`
 	CircuitBreaker    *CircuitBreaker    `json:"circuitBreaker,omitempty" toml:"circuitBreaker,omitempty" yaml:"circuitBreaker,omitempty" export:"true"`
 	Compress          *Compress          `json:"compress,omitempty" toml:"compress,omitempty" yaml:"compress,omitempty" label:"allowEmpty" file:"allowEmpty" kv:"allowEmpty" export:"true"`
@@ -592,6 +593,15 @@ type InFlightReq struct {
 	// More info: https://doc.traefik.io/traefik/v3.8/middlewares/http/inflightreq/#sourcecriterion
 	SourceCriterion *SourceCriterion `json:"sourceCriterion,omitempty" toml:"sourceCriterion,omitempty" yaml:"sourceCriterion,omitempty" export:"true"`
 }
+
+// +k8s:deepcopy-gen=true
+
+// WebSocketMask holds the WebSocket mask enforcement middleware configuration.
+// It forces every client-to-server WebSocket frame to carry the RFC 6455 masking bit and
+// rejects unmasked frames with a protocol-error close frame and a logged rejection reason.
+// The rule is mandatory and protocol-defined, so the configuration has no tunable option.
+// More info: https://doc.traefik.io/traefik/v3.8/middlewares/http/websocketmask/
+type WebSocketMask struct{}
 
 // +k8s:deepcopy-gen=true
 

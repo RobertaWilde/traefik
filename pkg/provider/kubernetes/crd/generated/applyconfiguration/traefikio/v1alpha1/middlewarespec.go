@@ -55,6 +55,7 @@ type MiddlewareSpecApplyConfiguration struct {
 	DigestAuth        *DigestAuthApplyConfiguration     `json:"digestAuth,omitempty"`
 	ForwardAuth       *ForwardAuthApplyConfiguration    `json:"forwardAuth,omitempty"`
 	InFlightReq       *dynamic.InFlightReq              `json:"inFlightReq,omitempty"`
+	WebSocketMask     *dynamic.WebSocketMask            `json:"webSocketMask,omitempty"`
 	Buffering         *BufferingApplyConfiguration      `json:"buffering,omitempty"`
 	CircuitBreaker    *CircuitBreakerApplyConfiguration `json:"circuitBreaker,omitempty"`
 	Compress          *CompressApplyConfiguration       `json:"compress,omitempty"`
@@ -215,6 +216,14 @@ func (b *MiddlewareSpecApplyConfiguration) WithForwardAuth(value *ForwardAuthApp
 // If called multiple times, the InFlightReq field is set to the value of the last call.
 func (b *MiddlewareSpecApplyConfiguration) WithInFlightReq(value dynamic.InFlightReq) *MiddlewareSpecApplyConfiguration {
 	b.InFlightReq = &value
+	return b
+}
+
+// WithWebSocketMask sets the WebSocketMask field in the declarative configuration to the given value
+// and returns the receiver, so that objects can be built by chaining "With" function invocations.
+// If called multiple times, the WebSocketMask field is set to the value of the last call.
+func (b *MiddlewareSpecApplyConfiguration) WithWebSocketMask(value dynamic.WebSocketMask) *MiddlewareSpecApplyConfiguration {
+	b.WebSocketMask = &value
 	return b
 }
 

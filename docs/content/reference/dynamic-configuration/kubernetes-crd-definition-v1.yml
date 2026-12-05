@@ -2937,6 +2937,14 @@ spec:
                         x-kubernetes-int-or-string: true
                     type: object
                 type: object
+              webSocketMask:
+                description: |-
+                  WebSocketMask holds the WebSocket mask enforcement middleware configuration.
+                  It forces every client-to-server WebSocket frame to carry the RFC 6455 masking bit and
+                  rejects unmasked frames with a protocol-error close frame and a logged rejection reason.
+                  The rule is mandatory and protocol-defined, so the configuration has no tunable option.
+                  More info: https://doc.traefik.io/traefik/v3.8/middlewares/http/websocketmask/
+                type: object
             type: object
         required:
         - metadata
